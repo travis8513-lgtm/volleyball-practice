@@ -21,6 +21,11 @@
   header.hero{border-bottom:6px solid #c8102e;box-shadow:inset 0 -9px 0 #fff}
   header.hero h1{margin:0;font-size:26px;letter-spacing:.5px}
   header.hero .team{display:inline-block;margin-top:4px;font-weight:900;font-size:13px;letter-spacing:2px;text-transform:uppercase;background:#c8102e;color:#fff;padding:3px 10px;border-radius:6px}
+  .gamegrid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:10px}
+  .gamegrid .g{background:#e6ebf5;border-radius:10px;padding:7px 8px;font-size:13px;font-weight:800;color:var(--purple);text-align:center}
+  .gamegrid .g.past{opacity:.45;text-decoration:line-through}
+  .gamegrid .g.next{background:#c8102e;color:#fff}
+  .gamegrid .g.today{background:#c8102e;color:#fff;box-shadow:0 0 0 3px #ffd0d6}
   .sitenote{text-align:center;font-size:11px;color:var(--muted);margin:24px 0 0}
   header.hero p{margin:4px 0 0;opacity:.9}
   header.hero .ball{position:absolute;right:-20px;top:-10px;font-size:120px;opacity:.18;transform:rotate(-15deg)}
@@ -166,6 +171,24 @@
 
 <!-- ================= START ================= -->
 <section class="page on" id="page-start">
+  <div class="card" id="schedCard">
+    <div id="todayBanner"></div>
+    <h3 style="margin-top:12px">📅 Season schedule</h3>
+    <div class="small"><b>Practice:</b> Monday–Thursday, 3:15–4:15 PM, starting the first week of January</div>
+    <div class="small" style="margin-top:2px"><b>Games:</b> every Tuesday &amp; Thursday in February</div>
+    <div class="gamegrid" id="gameGrid"></div>
+    <details style="margin-top:10px">
+      <summary style="font-weight:800;cursor:pointer;color:var(--purple)">🎒 What to bring every day</summary>
+      <ul class="clean small">
+        <li>📓 Goals notebook + pencil (Coach checks!)</li>
+        <li>👟 Court shoes (clean, only worn inside)</li>
+        <li>🦵 Knee pads</li>
+        <li>💧 Water bottle (full!)</li>
+        <li>👕 Practice clothes, hair tied back</li>
+        <li>🍎 A snack for after school</li>
+      </ul>
+    </details>
+  </div>
   <div class="card">
     <h2>Volleyball in 60 seconds 🏐</h2>
     <ul class="clean">
@@ -588,7 +611,7 @@ function go(p){
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.page===p));
   const btn=document.querySelector('#tabs button[data-page="'+p+'"]'); if(btn) btn.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});
   window.scrollTo({top:0,behavior:'smooth'});
-  if(p==='start') renderToday();
+  if(p==='start'){ renderToday(); renderSchedule(); }
 }
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>go(b.dataset.page));
 
@@ -847,10 +870,35 @@ function renderChecklist(){
 function clToggle(i,v){S.checklist[i]=v;save();if(v)toast('Nice! ⭐');renderChecklist();if(CHECKLIST.every((_,j)=>S.checklist[j]))confetti();}
 renderChecklist();
 
+/* ================= SCHEDULE ================= */
+const FIRST_PRACTICE='2027-01-04';           // Monday of the first week of January
+const PRACTICE_DAYS=[1,2,3,4];              // Mon-Thu
+const PRACTICE_TIME='3:15–4:15 PM';
+const GAMES=['2027-02-02','2027-02-04','2027-02-09','2027-02-11','2027-02-16','2027-02-18','2027-02-23','2027-02-25'];
+function daysBetween(a,b){return Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/864e5);}
+function renderSchedule(){
+  const t=todayISO(), wd=new Date(t+'T12:00:00').getDay();
+  const nextGame=GAMES.find(g=>g>=t);
+  let b;
+  if(GAMES.includes(t)){
+    b=`<div class="status serve" style="margin:0">🏐 GAME DAY! Go Patriots! ★<div class="small" style="font-weight:700;margin-top:4px">Coach will tell you what time to be there. Bring your notebook!</div></div>`;
+  }else if(t<FIRST_PRACTICE){
+    const n=daysBetween(t,FIRST_PRACTICE);
+    b=`<div class="status front" style="margin:0">⏳ ${n} day${n===1?'':'s'} until the first practice!<div class="small" style="font-weight:700;margin-top:4px">${prettyDate(FIRST_PRACTICE)} (first week of January), ${PRACTICE_TIME}. Practice at home until then!</div></div>`;
+  }else if(PRACTICE_DAYS.includes(wd)){
+    b=`<div class="status front" style="margin:0">🏐 Practice today, ${PRACTICE_TIME}<div class="small" style="font-weight:700;margin-top:4px">Set your goal in the notebook before you go!</div></div>`;
+  }else{
+    b=`<div class="status back" style="margin:0">😎 No practice today${wd===5?' (Friday)':''}. Do some home drills!</div>`;
+  }
+  if(nextGame&&nextGame!==t){const n=daysBetween(t,nextGame);b+=`<p class="small" style="text-align:center;margin:8px 0 0"><b>Next game:</b> ${prettyDate(nextGame)} (${n} day${n===1?'':'s'})</p>`;}
+  $('todayBanner').innerHTML=b;
+  $('gameGrid').innerHTML=GAMES.map(g=>{const cls=g<t?'past':(g===t?'today':(g===nextGame?'next':''));return `<div class="g ${cls}">${g<t?'✓ ':''}${prettyDate(g)}</div>`;}).join('');
+}
+
 /* ================= INIT ================= */
 loadDaily(todayISO());
 $('wDate').value=mondayOf(todayISO());
-renderStats();renderToday();
+renderStats();renderToday();renderSchedule();
 </script>
 </body>
 </html>
