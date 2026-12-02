@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#3b1f8a">
+<meta name="theme-color" content="#1b2a52">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Volleyball Buddy</title>
 <style>
   :root{
-    --bg:#f4f1fb; --card:#ffffff; --ink:#1e1838; --muted:#6b6487;
-    --purple:#3b1f8a; --purple2:#5b3bc4; --gold:#f5b700; --teal:#0fa3a3;
-    --red:#e2484d; --green:#1f9d55; --line:#e3ddf3;
+    --bg:#f2f4f8; --card:#ffffff; --ink:#141c33; --muted:#5d667e;
+    --purple:#1b2a52; --purple2:#2c4a8c; --gold:#c8102e; --teal:#4a76c9;
+    --red:#e2484d; --green:#1f9d55; --line:#dde2ec;
     --court:#f2a65a; --court2:#e8914a;
     --radius:16px;
   }
@@ -18,7 +18,10 @@
   html,body{margin:0;padding:0}
   body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45;-webkit-text-size-adjust:100%}
   header.hero{background:linear-gradient(135deg,var(--purple),var(--purple2));color:#fff;padding:22px 18px 70px;position:relative;overflow:hidden}
+  header.hero{border-bottom:6px solid #c8102e;box-shadow:inset 0 -9px 0 #fff}
   header.hero h1{margin:0;font-size:26px;letter-spacing:.5px}
+  header.hero .team{display:inline-block;margin-top:4px;font-weight:900;font-size:13px;letter-spacing:2px;text-transform:uppercase;background:#c8102e;color:#fff;padding:3px 10px;border-radius:6px}
+  .sitenote{text-align:center;font-size:11px;color:var(--muted);margin:24px 0 0}
   header.hero p{margin:4px 0 0;opacity:.9}
   header.hero .ball{position:absolute;right:-20px;top:-10px;font-size:120px;opacity:.18;transform:rotate(-15deg)}
   .namefield{background:transparent;border:none;border-bottom:2px dashed rgba(255,255,255,.5);color:#fff;font:inherit;font-weight:800;width:5.5em;padding:0}
@@ -31,25 +34,25 @@
   section.page{display:none}
   section.page.on{display:block;animation:fade .25s}
   @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-  .card{background:var(--card);border-radius:var(--radius);padding:16px;margin:12px 0;box-shadow:0 2px 10px rgba(59,31,138,.07)}
+  .card{background:var(--card);border-radius:var(--radius);padding:16px;margin:12px 0;box-shadow:0 2px 10px rgba(27,42,82,.07)}
   h2{font-size:21px;margin:6px 0 4px}
   h3{font-size:17px;margin:0 0 6px}
   .muted{color:var(--muted)}
   .small{font-size:13px}
-  .pill{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:#efe9ff;color:var(--purple);margin:2px 4px 2px 0}
-  .pill.gold{background:#fff4cc;color:#8a6400}
-  .pill.teal{background:#dcf5f5;color:#086d6d}
+  .pill{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:#e6ebf5;color:var(--purple);margin:2px 4px 2px 0}
+  .pill.gold{background:#fde4e7;color:#a10d25}
+  .pill.teal{background:#e3ecfa;color:#1f3f7a}
   .pill.red{background:#ffe3e4;color:#a3262b}
   .btn{display:inline-block;border:none;border-radius:12px;padding:11px 16px;font-weight:800;font-size:15px;cursor:pointer;background:var(--purple);color:#fff}
-  .btn.gold{background:var(--gold);color:#3a2a00}
-  .btn.ghost{background:#efe9ff;color:var(--purple)}
+  .btn.gold{background:var(--gold);color:#ffffff}
+  .btn.ghost{background:#e6ebf5;color:var(--purple)}
   .btn.small{padding:7px 11px;font-size:13px;border-radius:10px}
   .btn:active{transform:scale(.97)}
   .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   @media(max-width:520px){.grid2{grid-template-columns:1fr}}
-  .tip{background:#fff8dd;border-left:5px solid var(--gold);padding:10px 12px;border-radius:10px;margin:10px 0}
-  .callout{background:#e9fbf6;border-left:5px solid var(--teal);padding:10px 12px;border-radius:10px;margin:10px 0}
+  .tip{background:#fdecee;border-left:5px solid var(--gold);padding:10px 12px;border-radius:10px;margin:10px 0}
+  .callout{background:#eaf0fa;border-left:5px solid var(--teal);padding:10px 12px;border-radius:10px;margin:10px 0}
   ul.clean{padding-left:20px;margin:6px 0}
   ul.clean li{margin:4px 0}
 
@@ -61,14 +64,14 @@
   .court .attack{position:absolute;left:0;right:0;top:33.3%;border-top:3px solid #fff}
   .court .attack span{position:absolute;right:4px;top:-20px;font-size:10px;color:#fff;font-weight:700}
   .court .zone{position:absolute;width:33.33%;height:33.33%;display:flex;align-items:flex-start;justify-content:flex-start;padding:4px 6px;font-size:11px;font-weight:800;color:rgba(255,255,255,.75)}
-  .court .zone.hl{background:rgba(91,59,196,.35)}
-  .court .zone.hl2{background:rgba(245,183,0,.45)}
+  .court .zone.hl{background:rgba(44,74,140,.35)}
+  .court .zone.hl2{background:rgba(200,16,46,.35)}
   .court .zone .zn{background:rgba(0,0,0,.18);border-radius:6px;padding:0 5px}
   .court .server-area{position:absolute;bottom:-34px;left:66%;right:0;text-align:center;font-size:11px;font-weight:800;color:var(--muted)}
   .player{position:absolute;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:14px;color:#fff;background:var(--purple2);border:3px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.25);transition:left .6s cubic-bezier(.5,.1,.3,1.3),top .6s cubic-bezier(.5,.1,.3,1.3);cursor:pointer;line-height:1.05}
   .player small{font-size:9px;font-weight:700;opacity:.9}
-  .player.me{background:var(--gold);color:#3a2a00;width:62px;height:62px;margin:-31px 0 0 -31px;z-index:3}
-  .player.lib{background:#0f8b8b}
+  .player.me{background:var(--gold);color:#ffffff;width:62px;height:62px;margin:-31px 0 0 -31px;z-index:3}
+  .player.lib{background:#3d5fa0}
   .legend{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:44px;font-size:12px}
   .legend span{display:flex;align-items:center;gap:5px}
   .legend i{display:inline-block;width:14px;height:14px;border-radius:50%}
@@ -83,9 +86,9 @@
 
   /* ---------- ROTATION ---------- */
   .status{font-size:18px;font-weight:900;text-align:center;padding:12px;border-radius:12px;margin:12px 0 0}
-  .status.front{background:#efe9ff;color:var(--purple)}
-  .status.back{background:#dcf5f5;color:#086d6d}
-  .status.serve{background:#fff4cc;color:#8a6400}
+  .status.front{background:#e6ebf5;color:var(--purple)}
+  .status.back{background:#e3ecfa;color:#1f3f7a}
+  .status.serve{background:#fde4e7;color:#a10d25}
   .rot-counter{font-weight:900;font-size:15px;text-align:center;color:var(--muted)}
 
   /* ---------- GLOSSARY ---------- */
@@ -110,20 +113,20 @@
   .goalrow{display:flex;align-items:flex-start;gap:8px;margin:8px 0}
   .goalrow input[type=checkbox]{width:24px;height:24px;margin-top:9px;flex:0 0 auto;accent-color:var(--green)}
   .goalrow input.txt{flex:1}
-  .idea{display:block;width:100%;text-align:left;border:none;background:#f7f4ff;border-radius:10px;padding:9px 11px;margin:5px 0;font:inherit;font-size:14px;cursor:pointer;color:var(--ink)}
-  .idea:active{background:#e8e0ff}
+  .idea{display:block;width:100%;text-align:left;border:none;background:#eef1f8;border-radius:10px;padding:9px 11px;margin:5px 0;font:inherit;font-size:14px;cursor:pointer;color:var(--ink)}
+  .idea:active{background:#dde4f2}
   .statbar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
-  .statbar div{background:#f7f4ff;border-radius:12px;padding:10px 4px}
+  .statbar div{background:#eef1f8;border-radius:12px;padding:10px 4px}
   .statbar b{display:block;font-size:24px;color:var(--purple)}
   .subtabs{display:flex;gap:6px;margin:6px 0 2px}
-  .subtabs button{flex:1;border:none;border-radius:12px;padding:10px;font-weight:800;cursor:pointer;background:#efe9ff;color:var(--purple);font-size:14px}
+  .subtabs button{flex:1;border:none;border-radius:12px;padding:10px;font-weight:800;cursor:pointer;background:#e6ebf5;color:var(--purple);font-size:14px}
   .subtabs button.on{background:var(--purple);color:#fff}
 
   /* ---------- QUIZ ---------- */
   .qopt{display:block;width:100%;text-align:left;border:2px solid var(--line);background:#fff;border-radius:12px;padding:12px;margin:7px 0;font:inherit;font-size:15px;font-weight:600;cursor:pointer;color:var(--ink)}
   .qopt.right{border-color:var(--green);background:#e3f7ea}
   .qopt.wrong{border-color:var(--red);background:#ffe3e4}
-  .progress{height:10px;background:#e8e2f7;border-radius:99px;overflow:hidden}
+  .progress{height:10px;background:#e1e6f0;border-radius:99px;overflow:hidden}
   .progress i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--purple2));transition:width .3s}
 
   /* ---------- LEVEL UP ---------- */
@@ -145,6 +148,7 @@
 <header class="hero">
   <div class="ball">🏐</div>
   <h1>Volleyball Buddy</h1>
+  <div class="team">★ Go Patriots ★</div>
   <p>Hey <input class="namefield" id="nameField" aria-label="Your name">! Learn the court, set your goals, level up. 💪</p>
 </header>
 
@@ -384,9 +388,9 @@
     <h2>⭐ Moving up to JV & Varsity</h2>
     <p>At a lot of middle schools, the best 6th graders get pulled up to practice or play with the <b>JV</b> or even <b>Varsity</b> team (usually 7th & 8th graders). It doesn't always happen in the first season, so don't get down if it takes time. Here's what coaches usually look for.</p>
     <div class="ladder">
-      <div class="rung" style="background:linear-gradient(90deg,#0fa3a3,#16b8a6)"><span class="lvl">🥉</span><div><b>6th Grade Team</b><br><span class="small">Learn the basics. Get a serve you can count on. Hustle every play.</span></div></div>
-      <div class="rung" style="background:linear-gradient(90deg,#5b3bc4,#7a5ce0)"><span class="lvl">🥈</span><div><b>JV</b><br><span class="small">Steady passing, overhand serve, knows rotations without help, communicates.</span></div></div>
-      <div class="rung" style="background:linear-gradient(90deg,#3b1f8a,#2a1463)"><span class="lvl">🥇</span><div><b>Varsity</b><br><span class="small">Does a position really well (hitting, setting, or defense) and stays calm under pressure.</span></div></div>
+      <div class="rung" style="background:linear-gradient(90deg,#4a76c9,#6b8fd4)"><span class="lvl">🥉</span><div><b>6th Grade Team</b><br><span class="small">Learn the basics. Get a serve you can count on. Hustle every play.</span></div></div>
+      <div class="rung" style="background:linear-gradient(90deg,#c8102e,#e0384f)"><span class="lvl">🥈</span><div><b>JV</b><br><span class="small">Steady passing, overhand serve, knows rotations without help, communicates.</span></div></div>
+      <div class="rung" style="background:linear-gradient(90deg,#1b2a52,#0d1733)"><span class="lvl">🥇</span><div><b>Varsity</b><br><span class="small">Does a position really well (hitting, setting, or defense) and stays calm under pressure.</span></div></div>
     </div>
   </div>
   <div class="card">
@@ -410,6 +414,7 @@
   </div>
 </section>
 
+<p class="sitenote">Made by Dad for practice at home. Not an official school website.</p>
 </main>
 
 <div class="toast" id="toast"></div>
@@ -431,7 +436,7 @@ const ZBOX = {4:[0,0],3:[33.33,0],2:[66.66,0],5:[0,66.66],6:[33.33,66.66],1:[66.
 // We draw front row in top third and back row in bottom third; middle third is open court.
 
 const POSITIONS = [
-  {id:'S', name:'Setter', nick:'The Quarterback', zones:[2,1], color:'#5b3bc4',
+  {id:'S', name:'Setter', nick:'The Quarterback', zones:[2,1], color:'#2c4a8c',
    job:'Takes the 2nd touch almost every time and "sets" the ball up high so a hitter can spike it. Runs the offense.',
    does:['Gets to the ball on EVERY 2nd touch','Sets with fingertips (overhand), not by bumping when possible','Decides who gets the ball','Talks constantly: calls plays and says who the set is going to'],
    where:'Plays the right side, near the net. Even when the setter rotates to the back row, they run up to the net right after the serve.',
@@ -443,7 +448,7 @@ const POSITIONS = [
    where:'Left front (zone 4) when in the front row; left back (zone 5) or middle back in the back row.',
    skills:['Passing','Hitting','Serving'],
    tip:'Best all-around players often end up here. Work on passing AND hitting.'},
-  {id:'MB', name:'Middle Blocker', nick:'The Wall', zones:[3], color:'#0f8b8b',
+  {id:'MB', name:'Middle Blocker', nick:'The Wall', zones:[3], color:'#3d5fa0',
    job:'Plays the middle of the net. Main job is BLOCKING. Slides left and right to block the other team\'s hitters, and hits quick, fast sets.',
    does:['Blocks every hitter, left side and right side','Hits quick sets right in front of the setter','Often subs out for the libero in the back row','Watches the other team\'s setter to guess where the ball is going'],
    where:'Middle front (zone 3). Many teams swap the middle out for the libero when she rotates to the back row.',
@@ -455,13 +460,13 @@ const POSITIONS = [
    where:'Right front (zone 2) when in front row; right back (zone 1) in back row.',
    skills:['Blocking','Hitting','Backup setting'],
    tip:'Lefties are great here because the ball comes to their strong hand.'},
-  {id:'L', name:'Libero', nick:'Defense Boss', zones:[5,6,1], color:'#0fa3a3',
+  {id:'L', name:'Libero', nick:'Defense Boss', zones:[5,6,1], color:'#4a76c9',
    job:'A back-row defense specialist who wears a DIFFERENT COLOR jersey. Best passer on the team. Digs hard hits.',
    does:['Passes serves and digs spikes','Can sub in and out without counting as a normal sub','Can NOT block or attack the ball above the net','Can NOT set with fingers in front of the 10-foot line for a hitter to attack above the net'],
    where:'Back row only. Usually comes in for the middle blocker.',
    skills:['Passing','Digging','Reading the hitter'],
    tip:'Not every middle school team uses a libero. Ask your coach! If you love diving for balls, this is your spot.'},
-  {id:'DS', name:'Defensive Specialist', nick:'DS', zones:[5,6,1], color:'#7a5ce0',
+  {id:'DS', name:'Defensive Specialist', nick:'DS', zones:[5,6,1], color:'#5d667e',
    job:'A strong back-row player who subs in to pass and dig. Like a libero, but wears the regular jersey and counts as a normal sub.',
    does:['Passes serves','Digs hard hits','Often comes in to serve','Brings energy off the bench'],
    where:'Back row (zones 5, 6, 1).',
@@ -572,7 +577,7 @@ const CHECKLIST = [
 const $ = id => document.getElementById(id);
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2200);}
-function confetti(){const cols=['#f5b700','#5b3bc4','#0fa3a3','#e2484d','#1f9d55'];for(let i=0;i<60;i++){const c=document.createElement('div');c.className='confetti';c.style.left=Math.random()*100+'vw';c.style.background=cols[i%cols.length];c.style.animationDuration=(1.5+Math.random()*1.5)+'s';c.style.animationDelay=(Math.random()*.4)+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),3500);}}
+function confetti(){const cols=['#c8102e','#2c4a8c','#4a76c9','#e2484d','#1f9d55'];for(let i=0;i<60;i++){const c=document.createElement('div');c.className='confetti';c.style.left=Math.random()*100+'vw';c.style.background=cols[i%cols.length];c.style.animationDuration=(1.5+Math.random()*1.5)+'s';c.style.animationDelay=(Math.random()*.4)+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),3500);}}
 function todayISO(){const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10);}
 function mondayOf(iso){const d=new Date(iso+'T12:00:00');const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);return d.toISOString().slice(0,10);}
 function prettyDate(iso){return new Date(iso+'T12:00:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});}
