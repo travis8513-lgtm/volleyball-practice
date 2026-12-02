@@ -297,7 +297,7 @@
     <h2>👭 My Team: Patriots</h2>
     <p class="muted small">23 girls made the team! Learn everyone's name. Tap a teammate to add her <b>jersey number</b> and <b>position</b> when you find out. (Saved on this phone.)</p>
     <div class="row small" style="gap:6px">
-      <span class="pill">Practice: Mon–Thu, 3:15–4:15</span><span class="pill red">Games: Tue &amp; Thu in Feb</span>
+      <span class="pill gold">Coach: Starr Peterson</span><span class="pill">Practice: Mon–Thu, 3:15–4:15</span><span class="pill red">Games: Tue &amp; Thu in Feb</span>
     </div>
     <label class="lbl">Coach</label>
     <input class="txt" id="coachName" placeholder="Type your coach's name">
@@ -924,7 +924,7 @@ function tmSet(i,k,v){const n=ROSTER[i];S.team=S.team||{};S.team[n]=S.team[n]||{
   // update count/header without re-rendering open inputs
   const known=ROSTER.filter(x=>S.team[x]&&(S.team[x].num||S.team[x].pos)).length;$('tmCount').textContent=`${known} of ${ROSTER.length} teammates have a jersey # or position filled in`;}
 $('tmSearch').oninput=renderTeam;
-$('coachName').value=S.coach||'';
+$('coachName').value=S.coach||'Coach Starr Peterson';
 $('coachName').oninput=e=>{S.coach=e.target.value;save();};
 renderTeam();
 
