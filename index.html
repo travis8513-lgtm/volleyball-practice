@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3b1f8a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Volleyball Buddy</title>
+<style>
+  :root{
+    --bg:#f4f1fb; --card:#ffffff; --ink:#1e1838; --muted:#6b6487;
+    --purple:#3b1f8a; --purple2:#5b3bc4; --gold:#f5b700; --teal:#0fa3a3;
+    --red:#e2484d; --green:#1f9d55; --line:#e3ddf3;
+    --court:#f2a65a; --court2:#e8914a;
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45;-webkit-text-size-adjust:100%}
+  header.hero{background:linear-gradient(135deg,var(--purple),var(--purple2));color:#fff;padding:22px 18px 70px;position:relative;overflow:hidden}
+  header.hero h1{margin:0;font-size:26px;letter-spacing:.5px}
+  header.hero p{margin:4px 0 0;opacity:.9}
+  header.hero .ball{position:absolute;right:-20px;top:-10px;font-size:120px;opacity:.18;transform:rotate(-15deg)}
+  .namefield{background:transparent;border:none;border-bottom:2px dashed rgba(255,255,255,.5);color:#fff;font:inherit;font-weight:800;width:5.5em;padding:0}
+  .namefield:focus{outline:none;border-bottom-color:var(--gold)}
+  nav.tabs{display:flex;gap:6px;overflow-x:auto;padding:0 12px;margin-top:-52px;position:relative;z-index:2;scrollbar-width:none}
+  nav.tabs::-webkit-scrollbar{display:none}
+  nav.tabs button{flex:0 0 auto;border:none;background:rgba(255,255,255,.18);color:#fff;font-weight:700;font-size:14px;padding:10px 14px;border-radius:999px;cursor:pointer}
+  nav.tabs button.on{background:#fff;color:var(--purple)}
+  main{max-width:760px;margin:0 auto;padding:14px 12px 90px}
+  section.page{display:none}
+  section.page.on{display:block;animation:fade .25s}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .card{background:var(--card);border-radius:var(--radius);padding:16px;margin:12px 0;box-shadow:0 2px 10px rgba(59,31,138,.07)}
+  h2{font-size:21px;margin:6px 0 4px}
+  h3{font-size:17px;margin:0 0 6px}
+  .muted{color:var(--muted)}
+  .small{font-size:13px}
+  .pill{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:#efe9ff;color:var(--purple);margin:2px 4px 2px 0}
+  .pill.gold{background:#fff4cc;color:#8a6400}
+  .pill.teal{background:#dcf5f5;color:#086d6d}
+  .pill.red{background:#ffe3e4;color:#a3262b}
+  .btn{display:inline-block;border:none;border-radius:12px;padding:11px 16px;font-weight:800;font-size:15px;cursor:pointer;background:var(--purple);color:#fff}
+  .btn.gold{background:var(--gold);color:#3a2a00}
+  .btn.ghost{background:#efe9ff;color:var(--purple)}
+  .btn.small{padding:7px 11px;font-size:13px;border-radius:10px}
+  .btn:active{transform:scale(.97)}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media(max-width:520px){.grid2{grid-template-columns:1fr}}
+  .tip{background:#fff8dd;border-left:5px solid var(--gold);padding:10px 12px;border-radius:10px;margin:10px 0}
+  .callout{background:#e9fbf6;border-left:5px solid var(--teal);padding:10px 12px;border-radius:10px;margin:10px 0}
+  ul.clean{padding-left:20px;margin:6px 0}
+  ul.clean li{margin:4px 0}
+
+  /* ---------- COURT ---------- */
+  .court-wrap{position:relative;width:100%;max-width:420px;margin:8px auto}
+  .court{position:relative;width:100%;aspect-ratio:1/1;background:var(--court);border:4px solid #fff;border-radius:6px;box-shadow:0 0 0 3px var(--court2)}
+  .court .net{position:absolute;left:-14px;right:-14px;top:-12px;height:12px;background:repeating-linear-gradient(90deg,#222 0 3px,#fff 3px 9px);border:2px solid #222;border-radius:3px}
+  .court .netlabel{position:absolute;top:-34px;left:0;right:0;text-align:center;font-weight:800;font-size:12px;color:var(--muted);letter-spacing:1px}
+  .court .attack{position:absolute;left:0;right:0;top:33.3%;border-top:3px solid #fff}
+  .court .attack span{position:absolute;right:4px;top:-20px;font-size:10px;color:#fff;font-weight:700}
+  .court .zone{position:absolute;width:33.33%;height:33.33%;display:flex;align-items:flex-start;justify-content:flex-start;padding:4px 6px;font-size:11px;font-weight:800;color:rgba(255,255,255,.75)}
+  .court .zone.hl{background:rgba(91,59,196,.35)}
+  .court .zone.hl2{background:rgba(245,183,0,.45)}
+  .court .zone .zn{background:rgba(0,0,0,.18);border-radius:6px;padding:0 5px}
+  .court .server-area{position:absolute;bottom:-34px;left:66%;right:0;text-align:center;font-size:11px;font-weight:800;color:var(--muted)}
+  .player{position:absolute;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:14px;color:#fff;background:var(--purple2);border:3px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.25);transition:left .6s cubic-bezier(.5,.1,.3,1.3),top .6s cubic-bezier(.5,.1,.3,1.3);cursor:pointer;line-height:1.05}
+  .player small{font-size:9px;font-weight:700;opacity:.9}
+  .player.me{background:var(--gold);color:#3a2a00;width:62px;height:62px;margin:-31px 0 0 -31px;z-index:3}
+  .player.lib{background:#0f8b8b}
+  .legend{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:44px;font-size:12px}
+  .legend span{display:flex;align-items:center;gap:5px}
+  .legend i{display:inline-block;width:14px;height:14px;border-radius:50%}
+
+  /* ---------- POSITIONS ---------- */
+  .pos-picker{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+  .pos-picker button{border:2px solid var(--line);background:#fff;border-radius:12px;padding:8px 10px;font-weight:800;cursor:pointer;font-size:14px;color:var(--ink)}
+  .pos-picker button.on{border-color:var(--purple);background:var(--purple);color:#fff}
+  .poscard .abbr{display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:12px;background:var(--purple);color:#fff;font-weight:900;font-size:17px;margin-right:10px;flex:0 0 auto}
+  .poscard .top{display:flex;align-items:center}
+  .mini{max-width:230px}
+
+  /* ---------- ROTATION ---------- */
+  .status{font-size:18px;font-weight:900;text-align:center;padding:12px;border-radius:12px;margin:12px 0 0}
+  .status.front{background:#efe9ff;color:var(--purple)}
+  .status.back{background:#dcf5f5;color:#086d6d}
+  .status.serve{background:#fff4cc;color:#8a6400}
+  .rot-counter{font-weight:900;font-size:15px;text-align:center;color:var(--muted)}
+
+  /* ---------- GLOSSARY ---------- */
+  .term{border-bottom:1px solid var(--line);padding:10px 2px}
+  .term:last-child{border-bottom:none}
+  .term b{color:var(--purple)}
+  input.search,input.txt,textarea,select{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+  textarea{min-height:64px;resize:vertical}
+  input:focus,textarea:focus,select:focus{outline:none;border-color:var(--purple2)}
+  label.lbl{display:block;font-weight:800;font-size:14px;margin:12px 0 4px}
+
+  /* ---------- NOTEBOOK ---------- */
+  .stars{display:flex;gap:4px}
+  .stars button{font-size:28px;background:none;border:none;cursor:pointer;padding:0 2px;filter:grayscale(1);opacity:.35}
+  .stars button.on{filter:none;opacity:1}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chips button{border:2px solid var(--line);background:#fff;border-radius:999px;padding:6px 11px;font-weight:700;font-size:13px;cursor:pointer;color:var(--ink)}
+  .chips button.on{border-color:var(--teal);background:var(--teal);color:#fff}
+  .entry{border:2px solid var(--line);border-radius:14px;padding:12px;margin:10px 0;background:#fff}
+  .entry .hd{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .entry .date{font-weight:900}
+  .goalrow{display:flex;align-items:flex-start;gap:8px;margin:8px 0}
+  .goalrow input[type=checkbox]{width:24px;height:24px;margin-top:9px;flex:0 0 auto;accent-color:var(--green)}
+  .goalrow input.txt{flex:1}
+  .idea{display:block;width:100%;text-align:left;border:none;background:#f7f4ff;border-radius:10px;padding:9px 11px;margin:5px 0;font:inherit;font-size:14px;cursor:pointer;color:var(--ink)}
+  .idea:active{background:#e8e0ff}
+  .statbar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+  .statbar div{background:#f7f4ff;border-radius:12px;padding:10px 4px}
+  .statbar b{display:block;font-size:24px;color:var(--purple)}
+  .subtabs{display:flex;gap:6px;margin:6px 0 2px}
+  .subtabs button{flex:1;border:none;border-radius:12px;padding:10px;font-weight:800;cursor:pointer;background:#efe9ff;color:var(--purple);font-size:14px}
+  .subtabs button.on{background:var(--purple);color:#fff}
+
+  /* ---------- QUIZ ---------- */
+  .qopt{display:block;width:100%;text-align:left;border:2px solid var(--line);background:#fff;border-radius:12px;padding:12px;margin:7px 0;font:inherit;font-size:15px;font-weight:600;cursor:pointer;color:var(--ink)}
+  .qopt.right{border-color:var(--green);background:#e3f7ea}
+  .qopt.wrong{border-color:var(--red);background:#ffe3e4}
+  .progress{height:10px;background:#e8e2f7;border-radius:99px;overflow:hidden}
+  .progress i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--purple2));transition:width .3s}
+
+  /* ---------- LEVEL UP ---------- */
+  .ladder{display:flex;flex-direction:column;gap:8px}
+  .rung{display:flex;gap:12px;align-items:center;border-radius:14px;padding:12px;color:#fff}
+  .rung .lvl{font-size:26px}
+  .chk{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer}
+  .chk:last-child{border-bottom:none}
+  .chk input{width:22px;height:22px;flex:0 0 auto;margin-top:2px;accent-color:var(--purple)}
+
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;transition:transform .3s;z-index:50;max-width:90%;text-align:center}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+  .confetti{position:fixed;top:-20px;width:10px;height:14px;z-index:60;pointer-events:none;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="ball">🏐</div>
+  <h1>Volleyball Buddy</h1>
+  <p>Hey <input class="namefield" id="nameField" aria-label="Your name">! Learn the court, set your goals, level up. 💪</p>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button data-page="start" class="on">🏠 Start</button>
+  <button data-page="positions">📍 Positions</button>
+  <button data-page="rotate">🔄 Rotations</button>
+  <button data-page="notebook">📓 Goals</button>
+  <button data-page="rules">📖 Rules &amp; Words</button>
+  <button data-page="quiz">❓ Quiz</button>
+  <button data-page="levelup">⭐ JV / Varsity</button>
+</nav>
+
+<main>
+
+<!-- ================= START ================= -->
+<section class="page on" id="page-start">
+  <div class="card">
+    <h2>Volleyball in 60 seconds 🏐</h2>
+    <ul class="clean">
+      <li><b>6 players</b> on each side of the net.</li>
+      <li>Your team gets <b>3 touches</b> to get the ball back over. The usual plan is <b>Pass → Set → Hit</b> (bump, set, spike).</li>
+      <li>You <b>can't hit the ball twice in a row</b>. (A block doesn't count as a touch.)</li>
+      <li>Every rally scores a point for somebody, no matter who served. Games usually go to <b>25</b>, and you have to <b>win by 2</b>.</li>
+      <li>When your team wins the serve back from the other team, everyone <b>rotates one spot clockwise</b>. That's why you play every spot on the court sooner or later.</li>
+      <li>Don't touch the net. Don't step all the way over the center line.</li>
+    </ul>
+    <div class="tip">💡 <b>The #1 thing coaches love:</b> TALK! Yell <b>"MINE!"</b> when the ball is yours. Silent teams let the ball drop between two players.</div>
+  </div>
+
+  <div class="card">
+    <h3>📓 Your notebook today</h3>
+    <div id="todaySummary" class="muted">Loading…</div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn" onclick="go('notebook')">Open my Goals Notebook</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Where to start</h3>
+    <div class="grid2">
+      <button class="btn ghost" onclick="go('positions')">📍 Learn the 6 positions</button>
+      <button class="btn ghost" onclick="go('rotate')">🔄 Practice rotating</button>
+      <button class="btn ghost" onclick="go('rules')">📖 Words coaches yell</button>
+      <button class="btn ghost" onclick="go('quiz')">❓ Test yourself</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= POSITIONS ================= -->
+<section class="page" id="page-positions">
+  <div class="card">
+    <h2>The court & the 6 spots</h2>
+    <p class="muted small">This is <b>your</b> side, looking at it from behind your own end line. The net is at the top. The court is split into 6 numbered <b>zones</b>. Coaches use these numbers a lot!</p>
+    <div class="court-wrap" style="margin-top:40px">
+      <div class="court" id="zoneCourt"></div>
+      <div class="legend"><span>Front row = zones <b>4 · 3 · 2</b></span><span>Back row = zones <b>5 · 6 · 1</b></span></div>
+    </div>
+    <div class="callout small"><b>Easy way to remember:</b> Zone <b>1</b> is where the <b>server</b> stands (back right). Then the numbers go <b>counter-clockwise</b>: 1 → 2 → 3 → 4 → 5 → 6. But players <b>rotate clockwise</b>, the opposite way.</div>
+    <div class="tip small"><b>Front row</b> players (4, 3, 2) are allowed to <b>block</b> and <b>jump and hit</b> at the net. <b>Back row</b> players (5, 6, 1) play defense and pass. They can't block, and they can't jump and hit above the net from in front of the 10-foot line.</div>
+  </div>
+
+  <div class="card">
+    <h2>The positions (jobs)</h2>
+    <p class="muted small">Tap a position. The <span class="pill">purple</span> zones show where that player usually plays.</p>
+    <div class="pos-picker" id="posPicker"></div>
+    <div id="posCard" class="poscard"></div>
+  </div>
+
+  <div class="card">
+    <h3>🤔 "So which position will I play?"</h3>
+    <p>In 6th grade a lot of coaches move players around to see what fits, and some teams just rotate everyone through every spot. That's normal! Learning <b>all</b> of them makes you more valuable. Here's a rough idea of who usually fits where:</p>
+    <ul class="clean small">
+      <li><b>Tall, good at jumping</b> → Middle Blocker</li>
+      <li><b>Good hands, smart, a leader who talks a lot</b> → Setter</li>
+      <li><b>Good passer AND likes to hit</b> → Outside Hitter</li>
+      <li><b>Quick, fearless, loves diving for balls</b> → Libero / Defensive Specialist</li>
+      <li><b>Left-handed hitters</b> often play Opposite (right side)</li>
+    </ul>
+    <div class="tip small">Ask your coach: <b>"What position do you see me playing, and what should I work on for it?"</b> Write the answer in your Goals Notebook!</div>
+  </div>
+</section>
+
+<!-- ================= ROTATIONS ================= -->
+<section class="page" id="page-rotate">
+  <div class="card">
+    <h2>🔄 Rotation Trainer</h2>
+    <p class="muted small">Pick the zone where <b>you</b> start the game (coach gives everyone a starting spot). Then tap <b>Rotate</b> every time your team wins the serve back. Watch where you go!</p>
+    <label class="lbl">My starting zone</label>
+    <div class="pos-picker" id="startPicker"></div>
+    <div class="court-wrap" style="margin-top:42px">
+      <div class="court" id="rotCourt"></div>
+      <div class="server-area" id="serverLbl">⬇ serve from here</div>
+    </div>
+    <div class="legend" style="margin-top:40px">
+      <span><i style="background:var(--gold)"></i> You</span>
+      <span><i style="background:var(--purple2)"></i> Teammates</span>
+    </div>
+    <div id="rotStatus" class="status"></div>
+    <p class="rot-counter" id="rotCount"></p>
+    <div class="row" style="justify-content:center">
+      <button class="btn gold" onclick="rotate(1)">🔄 Rotate</button>
+      <button class="btn ghost" onclick="rotate(-1)">↩ Back</button>
+      <button class="btn ghost" onclick="resetRot()">Reset</button>
+    </div>
+  </div>
+  <div class="card">
+    <h3>How rotating works</h3>
+    <ul class="clean">
+      <li>You only rotate when your team <b>wins the serve back</b> (called a <b>side out</b>). If your team keeps scoring on its own serve, nobody moves and the same person keeps serving.</li>
+      <li>Everyone moves <b>one spot clockwise</b>: 2 → 1, 1 → 6, 6 → 5, 5 → 4, 4 → 3, 3 → 2.</li>
+      <li>Whoever moves into <b>zone 1</b> is the new <b>server</b>.</li>
+      <li>After 6 rotations you're right back where you started.</li>
+    </ul>
+    <div class="tip small"><b>The overlap rule:</b> When the ball is served, you have to be in the right order compared to the players next to you and in front/behind you. Once the server hits the ball, everyone can move to their real spot (like the setter running to the net). If players are out of order at the serve, the other team gets a point. That's why coaches yell "check your rotation!"</div>
+  </div>
+</section>
+
+<!-- ================= NOTEBOOK ================= -->
+<section class="page" id="page-notebook">
+  <div class="card">
+    <h2>📓 My Goals Notebook</h2>
+    <p class="muted small">Coach wants a notebook at every practice. Fill this in, then <b>copy it into your paper notebook</b> (or use the printable pages). Saved on this phone.</p>
+    <div class="statbar">
+      <div><b id="stDays">0</b><span class="small muted">practice days logged</span></div>
+      <div><b id="stStreak">0</b><span class="small muted">day streak 🔥</span></div>
+      <div><b id="stWeekDone">0/0</b><span class="small muted">weekly goals done</span></div>
+    </div>
+    <div class="subtabs" style="margin-top:12px">
+      <button id="sbDaily" class="on" onclick="nbTab('daily')">Today</button>
+      <button id="sbWeekly" onclick="nbTab('weekly')">This Week</button>
+      <button id="sbHistory" onclick="nbTab('history')">Past Days</button>
+    </div>
+  </div>
+
+  <!-- DAILY -->
+  <div id="nb-daily">
+    <div class="card">
+      <h3>☀️ Before practice</h3>
+      <label class="lbl">Date</label>
+      <input type="date" class="txt" id="dDate">
+      <label class="lbl">What skill am I working on today?</label>
+      <div class="chips" id="dSkills"></div>
+      <label class="lbl">My goal for today</label>
+      <textarea id="dGoal" placeholder="Example: Get 8 out of 10 underhand serves over the net"></textarea>
+      <button class="btn ghost small" style="margin-top:8px" onclick="showIdeas('dGoal')">💡 Give me goal ideas</button>
+      <div id="ideaBox-dGoal"></div>
+    </div>
+    <div class="card">
+      <h3>🌙 After practice</h3>
+      <label class="lbl">How did I do on my goal?</label>
+      <div class="stars" id="dStars"></div>
+      <label class="lbl">Something I did well 👍</label>
+      <textarea id="dWell" placeholder="Example: I called MINE every time"></textarea>
+      <label class="lbl">Something to get better at 🎯</label>
+      <textarea id="dBetter" placeholder="Example: My platform (arms) keeps coming apart when I pass"></textarea>
+      <label class="lbl">What coach told me 🗣️</label>
+      <textarea id="dCoach" placeholder="Example: Bend your knees more and get lower"></textarea>
+      <div class="row" style="margin-top:12px">
+        <button class="btn" onclick="saveDaily()">💾 Save today</button>
+        <button class="btn ghost" onclick="newDaily()">Start a fresh page</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- WEEKLY -->
+  <div id="nb-weekly" style="display:none">
+    <div class="card">
+      <h3>📅 Weekly goals</h3>
+      <p class="muted small">Pick 1 to 3 bigger goals for the whole week. Check them off when you crush them!</p>
+      <label class="lbl">Week starting (Monday)</label>
+      <input type="date" class="txt" id="wDate">
+      <label class="lbl">My goals this week</label>
+      <div id="wGoals"></div>
+      <button class="btn ghost small" onclick="showIdeas('weekly')">💡 Give me goal ideas</button>
+      <div id="ideaBox-weekly"></div>
+      <label class="lbl">End of week: how did it go?</label>
+      <textarea id="wReflect" placeholder="Example: I got my serve to 9/10! Passing is still tough on fast serves."></textarea>
+      <label class="lbl">Next week I want to work on…</label>
+      <textarea id="wNext" placeholder="Example: Overhand serve"></textarea>
+      <div class="row" style="margin-top:12px">
+        <button class="btn" onclick="saveWeekly()">💾 Save this week</button>
+      </div>
+    </div>
+    <div class="card" id="pastWeeks"></div>
+  </div>
+
+  <!-- HISTORY -->
+  <div id="nb-history" style="display:none">
+    <div class="card">
+      <h3>📚 Past practice days</h3>
+      <div id="histList" class="muted">Nothing saved yet. Your first practice goes here!</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>🖨️ Paper notebook pages</h3>
+    <p class="small muted">Want to print goal pages to put in the notebook you bring to practice? Ask your dad to print the <b>Volleyball Goals Notebook</b> pages. 🙂</p>
+  </div>
+</section>
+
+<!-- ================= RULES & WORDS ================= -->
+<section class="page" id="page-rules">
+  <div class="card">
+    <h2>🗣️ Things you'll hear (and say!)</h2>
+    <div class="grid2" id="calls"></div>
+  </div>
+  <div class="card">
+    <h2>📖 Volleyball dictionary</h2>
+    <input class="search" id="gSearch" placeholder="Search a word… (try 'platform' or 'ace')">
+    <div id="glossary" style="margin-top:8px"></div>
+  </div>
+  <div class="card">
+    <h2>🚫 Common ways to lose a point</h2>
+    <ul class="clean">
+      <li><b>Serve</b> goes into the net or out of bounds.</li>
+      <li><b>Foot fault:</b> stepping on or over the end line while serving.</li>
+      <li><b>Net:</b> touching the net while the ball is being played.</li>
+      <li><b>Double hit:</b> one player touching the ball twice in a row (sloppy sets often get called this).</li>
+      <li><b>Lift / carry:</b> catching or holding the ball instead of a quick hit.</li>
+      <li><b>Four hits:</b> your team touches it 4 times before sending it over.</li>
+      <li><b>Out of rotation / overlap:</b> lined up in the wrong order when the serve happens.</li>
+      <li><b>Ball lands in</b> on your side. (The line counts as IN!)</li>
+    </ul>
+    <p class="small muted">Rules can be a little different from league to league. Your coach's rules always win!</p>
+  </div>
+</section>
+
+<!-- ================= QUIZ ================= -->
+<section class="page" id="page-quiz">
+  <div class="card" id="quizBox"></div>
+</section>
+
+<!-- ================= LEVEL UP ================= -->
+<section class="page" id="page-levelup">
+  <div class="card">
+    <h2>⭐ Moving up to JV & Varsity</h2>
+    <p>At a lot of middle schools, the best 6th graders get pulled up to practice or play with the <b>JV</b> or even <b>Varsity</b> team (usually 7th & 8th graders). It doesn't always happen in the first season, so don't get down if it takes time. Here's what coaches usually look for.</p>
+    <div class="ladder">
+      <div class="rung" style="background:linear-gradient(90deg,#0fa3a3,#16b8a6)"><span class="lvl">🥉</span><div><b>6th Grade Team</b><br><span class="small">Learn the basics. Get a serve you can count on. Hustle every play.</span></div></div>
+      <div class="rung" style="background:linear-gradient(90deg,#5b3bc4,#7a5ce0)"><span class="lvl">🥈</span><div><b>JV</b><br><span class="small">Steady passing, overhand serve, knows rotations without help, communicates.</span></div></div>
+      <div class="rung" style="background:linear-gradient(90deg,#3b1f8a,#2a1463)"><span class="lvl">🥇</span><div><b>Varsity</b><br><span class="small">Does a position really well (hitting, setting, or defense) and stays calm under pressure.</span></div></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>✅ My Level-Up Checklist</h3>
+    <p class="muted small">Check these off as you get them. Each one makes the coach notice you.</p>
+    <div id="checklist"></div>
+    <div class="progress" style="margin-top:10px"><i id="clBar" style="width:0"></i></div>
+    <p class="small muted" id="clText"></p>
+  </div>
+  <div class="card">
+    <h3>🏠 Practice at home (no team needed)</h3>
+    <ul class="clean">
+      <li><b>Wall passing:</b> bump the ball against a wall over and over. Count how many in a row. Try to beat your record!</li>
+      <li><b>Wall setting:</b> set the ball against a wall above a tape line. Quick soft hands, fingers spread like you're holding a big bowl.</li>
+      <li><b>Self passing:</b> bump it straight up to yourself. Goal: 25 in a row without moving your feet much.</li>
+      <li><b>Serve to a target:</b> set a towel on the ground in the yard and serve at it from ~20 feet. Back up as you get better.</li>
+      <li><b>Footwork:</b> shuffle side-to-side in a low ready position for 30 seconds. Rest. Repeat 5 times.</li>
+      <li><b>Jumping:</b> 3 sets of 10 jump squats (great for blocking & hitting).</li>
+    </ul>
+    <div class="tip small">💡 15 minutes a day at home beats 2 hours once a week. Log it in your Goals Notebook!</div>
+  </div>
+</section>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= DATA ================= */
+const STORE = 'volleyball_buddy_v1';
+let S = load();
+function load(){
+  try{ const s = JSON.parse(localStorage.getItem(STORE)); if(s) return s; }catch(e){}
+  return {name:'Johnuh', daily:{}, weekly:{}, checklist:{}, quizBest:0, startZone:1, rot:0};
+}
+function save(){ try{ localStorage.setItem(STORE, JSON.stringify(S)); }catch(e){} }
+
+/* zone centers in % (x,y) on your side; net at top */
+const ZPOS = {4:[16.7,16.7],3:[50,16.7],2:[83.3,16.7],5:[16.7,83.3],6:[50,83.3],1:[83.3,83.3]};
+const ZBOX = {4:[0,0],3:[33.33,0],2:[66.66,0],5:[0,66.66],6:[33.33,66.66],1:[66.66,66.66]};
+// middle row (between) shows nothing; zones are front third / back two-thirds visually:
+// We draw front row in top third and back row in bottom third; middle third is open court.
+
+const POSITIONS = [
+  {id:'S', name:'Setter', nick:'The Quarterback', zones:[2,1], color:'#5b3bc4',
+   job:'Takes the 2nd touch almost every time and "sets" the ball up high so a hitter can spike it. Runs the offense.',
+   does:['Gets to the ball on EVERY 2nd touch','Sets with fingertips (overhand), not by bumping when possible','Decides who gets the ball','Talks constantly: calls plays and says who the set is going to'],
+   where:'Plays the right side, near the net. Even when the setter rotates to the back row, they run up to the net right after the serve.',
+   skills:['Setting','Footwork','Talking / leadership'],
+   tip:'Setters need SOFT hands. Wall-setting at home is the best practice there is.'},
+  {id:'OH', name:'Outside Hitter', nick:'Left Side', zones:[4,5], color:'#e2484d',
+   job:'The main attacker. Hits from the LEFT side of the net and also passes a lot of serves. Usually gets the most sets.',
+   does:['Passes serves (serve receive)','Approaches from outside the court and hits the ball over','Blocks the other team\'s right-side hitter','Plays all the way around: front AND back row'],
+   where:'Left front (zone 4) when in the front row; left back (zone 5) or middle back in the back row.',
+   skills:['Passing','Hitting','Serving'],
+   tip:'Best all-around players often end up here. Work on passing AND hitting.'},
+  {id:'MB', name:'Middle Blocker', nick:'The Wall', zones:[3], color:'#0f8b8b',
+   job:'Plays the middle of the net. Main job is BLOCKING. Slides left and right to block the other team\'s hitters, and hits quick, fast sets.',
+   does:['Blocks every hitter, left side and right side','Hits quick sets right in front of the setter','Often subs out for the libero in the back row','Watches the other team\'s setter to guess where the ball is going'],
+   where:'Middle front (zone 3). Many teams swap the middle out for the libero when she rotates to the back row.',
+   skills:['Blocking','Jumping','Quick hitting'],
+   tip:'Usually taller players. Hands go straight up, strong and wide, and push over the net when you block.'},
+  {id:'OPP', name:'Opposite / Right Side', nick:'Right Side', zones:[2,1], color:'#c47a00',
+   job:'Plays across from (opposite) the setter in the rotation. Hits from the RIGHT side and blocks the other team\'s best outside hitter.',
+   does:['Blocks the other team\'s outside hitter','Hits from the right side','Sets the ball if the setter takes the 1st touch','Strong all-around backup'],
+   where:'Right front (zone 2) when in front row; right back (zone 1) in back row.',
+   skills:['Blocking','Hitting','Backup setting'],
+   tip:'Lefties are great here because the ball comes to their strong hand.'},
+  {id:'L', name:'Libero', nick:'Defense Boss', zones:[5,6,1], color:'#0fa3a3',
+   job:'A back-row defense specialist who wears a DIFFERENT COLOR jersey. Best passer on the team. Digs hard hits.',
+   does:['Passes serves and digs spikes','Can sub in and out without counting as a normal sub','Can NOT block or attack the ball above the net','Can NOT set with fingers in front of the 10-foot line for a hitter to attack above the net'],
+   where:'Back row only. Usually comes in for the middle blocker.',
+   skills:['Passing','Digging','Reading the hitter'],
+   tip:'Not every middle school team uses a libero. Ask your coach! If you love diving for balls, this is your spot.'},
+  {id:'DS', name:'Defensive Specialist', nick:'DS', zones:[5,6,1], color:'#7a5ce0',
+   job:'A strong back-row player who subs in to pass and dig. Like a libero, but wears the regular jersey and counts as a normal sub.',
+   does:['Passes serves','Digs hard hits','Often comes in to serve','Brings energy off the bench'],
+   where:'Back row (zones 5, 6, 1).',
+   skills:['Passing','Serving','Hustle'],
+   tip:'A great way for a younger player to get on the court at JV/Varsity: be the best passer and server!'}
+];
+
+const SKILLS = ['Serving','Passing (bump)','Setting','Hitting','Blocking','Digging','Footwork','Talking','Rotations','Hustle'];
+
+const IDEAS = {
+  'Serving':['Get 8 out of 10 serves in','Make 5 serves in a row','Try 5 overhand serves at the end of practice','Serve to a target zone (like zone 1 or 5) 3 times','Toss the same height every serve'],
+  'Passing (bump)':['Keep my arms straight and together on every pass','Pass 10 in a row to the target (setter spot)','Get low! Bend my knees on every pass','Move my feet to the ball BEFORE I pass','Call MINE on every ball I pass'],
+  'Setting':['Make a triangle window with my hands on every set','Set 20 against the wall without missing','Square my shoulders to where I am setting','Get under the ball before I set it'],
+  'Hitting':['Learn my approach steps (left-right-left for righties)','Hit 5 balls over the net in the court','Swing high with my arm straight up','Jump UP, not forward into the net'],
+  'Blocking':['Keep my hands strong and wide','Jump straight up, no touching the net','Watch the hitter, not the ball, when blocking'],
+  'Digging':['Stay in ready position (knees bent, weight forward)','Dive or sprawl for 1 ball I would have let drop','Keep the dig high and to the middle of our court'],
+  'Footwork':['Shuffle instead of crossing my feet','Be in ready position before the other team hits','Go to my base spot after every play'],
+  'Talking':['Call MINE every time','Say "SHORT", "OUT" or "DEEP" to help a teammate','Cheer for a teammate after every point','Say the score before each serve'],
+  'Rotations':['Know my rotation spot without asking','Learn where I go after the serve in every rotation','Check my neighbor before every serve'],
+  'Hustle':['Run for every ball, even if I think it\'s out','Sprint to get balls during drills','No walking at practice today']
+};
+
+const CALLS = [
+  ['MINE! / I GOT IT!','You are taking the ball. Say it loud, early, every time.'],
+  ['OUT! / NO!','Telling a teammate to let the ball go because it\'s going out of bounds.'],
+  ['SHORT!','The serve or ball is going to land close to the net. Move up!'],
+  ['DEEP!','The ball is going to land near the back line.'],
+  ['FREE BALL!','The other team is sending an easy ball over. Get to your passing spots!'],
+  ['DOWN BALL!','The other team is going to hit it over standing up (no jump). Back up a little.'],
+  ['HELP! / SETTER OUT!','The setter can\'t get to the 2nd ball. Someone else needs to set it.'],
+  ['ROLL! / TIP!','The hitter is faking and gently tipping the ball. Charge forward!'],
+  ['HIT IT! / OVER!','Send it over now.'],
+  ['SWITCH!','After the serve, players move from their rotation spot to their real position.']
+];
+
+const GLOSS = [
+  ['Ace','A serve that scores right away. Nobody on the other team touches it, or they shank it.'],
+  ['Approach','The running steps a hitter takes before jumping to hit. Righties usually go left-right-left.'],
+  ['Attack / Hit / Spike','Jumping and swinging hard to send the ball over and down.'],
+  ['Attack line / 10-foot line','The line 10 feet from the net. Back-row players can\'t jump and hit above the net from in front of it.'],
+  ['Base','The spot you go back to after the ball goes over, so you\'re ready for the next play.'],
+  ['Block','Front-row players jump at the net with their hands up to stop a spike. Doesn\'t count as one of your 3 touches.'],
+  ['Bump / Pass / Forearm pass','Hitting the ball off your forearms with your arms together. The most important skill in volleyball.'],
+  ['Carry / Lift','Holding or catching the ball too long. It\'s a fault (point for the other team).'],
+  ['Dig','Passing up a hard-hit ball from the other team. Keeps the rally alive.'],
+  ['Double hit','One player touching the ball twice in a row. Not allowed (except after a block, or on the team\'s first touch in many rules).'],
+  ['Free ball','An easy ball coming over (not hit hard). Your team should get a perfect pass-set-hit.'],
+  ['Kill','An attack that scores a point right away.'],
+  ['Libero','Back-row defense specialist in a different-color jersey.'],
+  ['Platform','Your two forearms held together, flat and straight, to pass the ball. "Make a good platform!"'],
+  ['Rally scoring','Every rally gives someone a point, no matter who served.'],
+  ['Ready position','Feet shoulder-width apart, knees bent, weight forward on your toes, arms out. Like a cat ready to pounce.'],
+  ['Rotation','Moving one spot clockwise when your team wins the serve back.'],
+  ['Serve receive','The players lined up to pass the other team\'s serve.'],
+  ['Set','The 2nd touch, usually overhand with fingertips, to put the ball up for a hitter.'],
+  ['Shank','A bad pass that flies off sideways.'],
+  ['Side out','When the receiving team wins the rally and gets the serve. Then they rotate.'],
+  ['Tip / Dink','A soft push of the ball over the block instead of a hard hit.'],
+  ['Antenna','The poles sticking up on each side of the net. The ball must go over the net BETWEEN them.'],
+  ['Overhand serve','Tossing the ball up and hitting it like a throw. Harder than underhand, and what JV/Varsity players use.'],
+  ['Underhand serve','Holding the ball low and swinging up from below. Great for beginners.'],
+  ['Floater','A serve with no spin that wobbles in the air and is hard to pass.'],
+  ['Pancake','A defensive move where you slide your flat hand on the floor so the ball bounces off it.'],
+  ['Set (game)','Also means one game in a match! Matches are usually best 2 out of 3 sets.']
+];
+
+const QUIZ = [
+  {q:'How many players does each team have on the court?', a:['6','5','9','4'], c:0},
+  {q:'How many touches does your team get before the ball has to go over?', a:['3','2','4','As many as you want'], c:0},
+  {q:'What is the usual order of the 3 touches?', a:['Pass → Set → Hit','Hit → Pass → Set','Set → Set → Hit','Serve → Block → Pass'], c:0},
+  {q:'Which zone does the server stand in?', a:['Zone 1 (back right)','Zone 3 (middle front)','Zone 6 (middle back)','Zone 4 (left front)'], c:0},
+  {q:'Which way do players rotate?', a:['Clockwise','Counter-clockwise','Front to back only','They don\'t move'], c:0},
+  {q:'When does your team rotate?', a:['When you win the serve back from the other team','After every point','Only at halftime','When the coach says so'], c:0},
+  {q:'Which zones are the FRONT row?', a:['4, 3, 2','1, 6, 5','1, 2, 3','4, 5, 6'], c:0},
+  {q:'Who usually takes the 2nd touch and sets the ball?', a:['The Setter','The Libero','The Middle Blocker','The Server'], c:0},
+  {q:'Which player wears a different-colored jersey?', a:['The Libero','The Setter','The Captain','The Outside Hitter'], c:0},
+  {q:'What is the Middle Blocker\'s main job?', a:['Blocking at the net','Serving every time','Setting','Staying in the back row'], c:0},
+  {q:'Can a player hit the ball two times in a row?', a:['No (it\'s a double hit)','Yes, always','Only the setter','Only if it\'s a good hit'], c:0},
+  {q:'If the ball lands ON the line, is it in or out?', a:['IN','OUT','Do it over','Depends on who hit it'], c:0},
+  {q:'What should you yell when the ball is yours?', a:['MINE!','OUT!','DEEP!','HELP!'], c:0},
+  {q:'What is a "platform"?', a:['Your forearms held together to pass','The bench','The serving line','A type of serve'], c:0},
+  {q:'What is an "ace"?', a:['A serve that scores right away','A great set','A blocked hit','A timeout'], c:0},
+  {q:'Games usually go to how many points?', a:['25, win by 2','21, win by 1','15, no win-by','11, win by 2'], c:0},
+  {q:'Can back-row players block?', a:['No','Yes','Only the libero','Only on the last point'], c:0},
+  {q:'Does a block count as one of your team\'s 3 touches?', a:['No','Yes','Only if it goes out','Only for the middle'], c:0},
+  {q:'Which position mainly hits from the LEFT side of the net?', a:['Outside Hitter','Opposite','Setter','Libero'], c:0},
+  {q:'What does "ready position" look like?', a:['Knees bent, weight forward, arms out','Standing straight up, arms down','Sitting on the floor','Hands on hips'], c:0},
+  {q:'Where must the ball go over the net?', a:['Between the antennas','Anywhere, even outside the antennas','Under the net','Only over the middle'], c:0},
+  {q:'What does "FREE BALL!" mean?', a:['An easy ball is coming over','The ball is out','Time for a water break','Someone can serve twice'], c:0}
+];
+
+const CHECKLIST = [
+  'I can get 9 out of 10 underhand serves in',
+  'I can hit an overhand serve over the net',
+  'I can pass 10 in a row to the setter spot',
+  'I call MINE! on every ball I go for',
+  'I know my rotation spot without being told',
+  'I know where to go after the serve in every rotation',
+  'I can set the ball cleanly (no double hits)',
+  'I go for every ball, even the hard ones',
+  'I\'m on time, with my notebook, every day',
+  'I cheer for teammates and stay positive after mistakes',
+  'I do 15+ minutes of home practice most days',
+  'I know the rules well enough to explain them to a friend'
+];
+
+/* ================= HELPERS ================= */
+const $ = id => document.getElementById(id);
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2200);}
+function confetti(){const cols=['#f5b700','#5b3bc4','#0fa3a3','#e2484d','#1f9d55'];for(let i=0;i<60;i++){const c=document.createElement('div');c.className='confetti';c.style.left=Math.random()*100+'vw';c.style.background=cols[i%cols.length];c.style.animationDuration=(1.5+Math.random()*1.5)+'s';c.style.animationDelay=(Math.random()*.4)+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),3500);}}
+function todayISO(){const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10);}
+function mondayOf(iso){const d=new Date(iso+'T12:00:00');const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);return d.toISOString().slice(0,10);}
+function prettyDate(iso){return new Date(iso+'T12:00:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});}
+
+/* ================= TABS ================= */
+function go(p){
+  document.querySelectorAll('section.page').forEach(s=>s.classList.toggle('on',s.id==='page-'+p));
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.page===p));
+  const btn=document.querySelector('#tabs button[data-page="'+p+'"]'); if(btn) btn.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(p==='start') renderToday();
+}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>go(b.dataset.page));
+
+/* ================= NAME ================= */
+$('nameField').value=S.name||'Johnuh';
+$('nameField').oninput=e=>{S.name=e.target.value;save();};
+
+/* ================= COURT DRAWING ================= */
+function drawCourt(el, opts={}){
+  const hl=opts.hl||[], hl2=opts.hl2||[];
+  let h='<div class="netlabel">NET</div><div class="net"></div><div class="attack"><span>10-ft line</span></div>';
+  for(const z of [4,3,2,5,6,1]){
+    const [x,y]=ZBOX[z];
+    const cls=hl.includes(z)?'hl':(hl2.includes(z)?'hl2':'');
+    h+=`<div class="zone ${cls}" style="left:${x}%;top:${y}%"><span class="zn">${opts.noNums?'':'Zone '+z}</span></div>`;
+  }
+  if(opts.labels){
+    for(const z of [4,3,2,5,6,1]){
+      const [x,y]=ZPOS[z];
+      h+=`<div class="player" style="left:${x}%;top:${y}%;cursor:default">${z}<small>${opts.labels[z]}</small></div>`;
+    }
+  }
+  el.innerHTML=h;
+}
+drawCourt($('zoneCourt'),{labels:{4:'L front',3:'Mid front',2:'R front',5:'L back',6:'Mid back',1:'SERVER'}});
+
+/* ================= POSITIONS ================= */
+let curPos='S';
+function renderPositions(){
+  $('posPicker').innerHTML=POSITIONS.map(p=>`<button class="${p.id===curPos?'on':''}" onclick="pickPos('${p.id}')">${p.id} · ${p.name.split(' /')[0]}</button>`).join('');
+  const p=POSITIONS.find(x=>x.id===curPos);
+  $('posCard').innerHTML=`
+    <div class="top"><span class="abbr" style="background:${p.color}">${p.id}</span><div><h3 style="margin:0">${p.name}</h3><span class="muted small">"${p.nick}"</span></div></div>
+    <p>${p.job}</p>
+    <div class="court-wrap mini" style="margin-top:36px;margin-bottom:10px"><div class="court" id="posCourt"></div></div>
+    <p class="small"><b>📍 Where:</b> ${p.where}</p>
+    <h3 style="margin-top:12px">What this player does</h3>
+    <ul class="clean">${p.does.map(d=>'<li>'+d+'</li>').join('')}</ul>
+    <div>${p.skills.map(s=>'<span class="pill gold">'+s+'</span>').join('')}</div>
+    <div class="tip small">💡 ${p.tip}</div>`;
+  drawCourt($('posCourt'),{hl:p.zones});
+}
+function pickPos(id){curPos=id;renderPositions();}
+renderPositions();
+
+/* ================= ROTATION ================= */
+// players P1..P6 start in zones 1..6. Rotation r: player starting in zone z is now in zone rotZ(z,r)
+const CW = {2:1,1:6,6:5,5:4,4:3,3:2};
+function rotZ(z,r){r=((r%6)+6)%6;for(let i=0;i<r;i++)z=CW[z];return z;}
+function renderStartPicker(){
+  $('startPicker').innerHTML=[1,2,3,4,5,6].map(z=>`<button class="${S.startZone===z?'on':''}" onclick="setStart(${z})">Zone ${z}</button>`).join('');
+}
+function setStart(z){S.startZone=z;S.rot=0;save();renderStartPicker();buildRotCourt();renderRot();}
+function buildRotCourt(){
+  drawCourt($('rotCourt'),{});
+  const c=$('rotCourt');
+  for(let start=1;start<=6;start++){
+    const d=document.createElement('div');
+    d.className='player'+(start===S.startZone?' me':'');
+    d.id='pl'+start;
+    d.innerHTML=start===S.startZone?'ME<small>'+esc((S.name||'Me').slice(0,8))+'</small>':'P'+start;
+    c.appendChild(d);
+  }
+}
+function renderRot(){
+  for(let start=1;start<=6;start++){
+    const z=rotZ(start,S.rot);const [x,y]=ZPOS[z];
+    const el=$('pl'+start);el.style.left=x+'%';el.style.top=y+'%';
+  }
+  const myZ=rotZ(S.startZone,S.rot);
+  const st=$('rotStatus');
+  if(myZ===1){st.className='status serve';st.innerHTML='🏐 Zone 1: YOU SERVE! Go stand behind the end line.';}
+  else if([2,3,4].includes(myZ)){st.className='status front';st.innerHTML=`🧱 Zone ${myZ}: FRONT ROW. You can block and hit at the net!`;}
+  else{st.className='status back';st.innerHTML=`🛡️ Zone ${myZ}: BACK ROW. Pass, dig, and play defense.`;}
+  const n=((S.rot%6)+6)%6;
+  $('rotCount').textContent=n===0?'Starting lineup':`Rotation ${n} of 6`+(n===5?' (one more and you\'re back to the start!)':'');
+}
+function rotate(dir){S.rot+=dir;save();renderRot();if(dir>0&&((S.rot%6)+6)%6===0){toast('Full circle! You\'re back where you started 🎉');}}
+function resetRot(){S.rot=0;save();renderRot();}
+renderStartPicker();buildRotCourt();
+// set initial positions without animation
+setTimeout(renderRot,30);
+
+/* ================= NOTEBOOK ================= */
+let dSkillSel=[], dStarVal=0, curDailyKey=todayISO();
+function nbTab(t){
+  ['daily','weekly','history'].forEach(x=>{$('nb-'+x).style.display=x===t?'block':'none';$('sb'+x[0].toUpperCase()+x.slice(1)).classList.toggle('on',x===t);});
+  if(t==='history') renderHistory();
+  if(t==='weekly') loadWeekly();
+}
+function renderSkillChips(){
+  $('dSkills').innerHTML=SKILLS.map(s=>`<button class="${dSkillSel.includes(s)?'on':''}" onclick="toggleSkill('${s.replace(/'/g,"\\'")}')">${s}</button>`).join('');
+}
+function toggleSkill(s){dSkillSel=dSkillSel.includes(s)?dSkillSel.filter(x=>x!==s):[...dSkillSel,s];renderSkillChips();}
+function renderStars(){
+  $('dStars').innerHTML=[1,2,3,4,5].map(n=>`<button class="${n<=dStarVal?'on':''}" onclick="setStar(${n})" aria-label="${n} stars">⭐</button>`).join('')+
+   `<span class="small muted" style="align-self:center;margin-left:6px">${['Tap the stars','Rough day','Getting there','Pretty good','Great!','CRUSHED IT!'][dStarVal]}</span>`;
+}
+function setStar(n){dStarVal=n;renderStars();}
+function loadDaily(key){
+  curDailyKey=key;const e=S.daily[key]||{};
+  $('dDate').value=key;
+  $('dGoal').value=e.goal||'';$('dWell').value=e.well||'';$('dBetter').value=e.better||'';$('dCoach').value=e.coach||'';
+  dSkillSel=e.skills||[];dStarVal=e.stars||0;renderSkillChips();renderStars();
+}
+$('dDate').onchange=e=>{if(e.target.value)loadDaily(e.target.value);};
+function saveDaily(){
+  const key=$('dDate').value||todayISO();
+  const e={goal:$('dGoal').value.trim(),well:$('dWell').value.trim(),better:$('dBetter').value.trim(),coach:$('dCoach').value.trim(),skills:dSkillSel,stars:dStarVal};
+  if(!e.goal&&!e.well&&!e.better&&!e.coach){toast('Write at least your goal first ✏️');return;}
+  const isNew=!S.daily[key];
+  S.daily[key]=e;save();renderStats();
+  if(e.stars===5){confetti();toast('5 stars! Saved! 🌟');}
+  else toast(isNew?'Saved! Nice work today 🏐':'Updated ✅');
+}
+function newDaily(){loadDaily(todayISO());toast('Today\'s page is ready');}
+function streak(){
+  // consecutive practice days counting back, allowing weekends to be skipped
+  const keys=new Set(Object.keys(S.daily));let d=new Date(todayISO()+'T12:00:00');let n=0;
+  if(!keys.has(todayISO())){d.setDate(d.getDate()-1);}
+  for(let i=0;i<120;i++){
+    const iso=d.toISOString().slice(0,10);const wd=d.getDay();
+    if(keys.has(iso))n++;else if(wd!==0&&wd!==6)break;
+    d.setDate(d.getDate()-1);
+  }
+  return n;
+}
+function renderStats(){
+  $('stDays').textContent=Object.keys(S.daily).length;
+  $('stStreak').textContent=streak();
+  const w=S.weekly[mondayOf(todayISO())];
+  const goals=(w&&w.goals||[]).filter(g=>g.text);
+  $('stWeekDone').textContent=goals.filter(g=>g.done).length+'/'+goals.length;
+}
+function renderHistory(){
+  const keys=Object.keys(S.daily).sort().reverse();
+  if(!keys.length){$('histList').innerHTML='Nothing saved yet. Your first practice goes here!';return;}
+  $('histList').innerHTML=keys.map(k=>{const e=S.daily[k];return `<div class="entry">
+    <div class="hd"><span class="date">${prettyDate(k)}</span><span>${'⭐'.repeat(e.stars||0)}</span></div>
+    <div>${(e.skills||[]).map(s=>'<span class="pill teal">'+esc(s)+'</span>').join('')}</div>
+    ${e.goal?`<p style="margin:6px 0"><b>🎯 Goal:</b> ${esc(e.goal)}</p>`:''}
+    ${e.well?`<p style="margin:6px 0"><b>👍 Did well:</b> ${esc(e.well)}</p>`:''}
+    ${e.better?`<p style="margin:6px 0"><b>📈 Work on:</b> ${esc(e.better)}</p>`:''}
+    ${e.coach?`<p style="margin:6px 0"><b>🗣️ Coach:</b> ${esc(e.coach)}</p>`:''}
+    <div class="row"><button class="btn ghost small" onclick="editDay('${k}')">✏️ Edit</button><button class="btn ghost small" onclick="delDay('${k}')">🗑️ Delete</button></div>
+  </div>`;}).join('');
+}
+function editDay(k){nbTab('daily');loadDaily(k);window.scrollTo({top:0,behavior:'smooth'});}
+function delDay(k){if(confirm('Delete the page for '+prettyDate(k)+'?')){delete S.daily[k];save();renderHistory();renderStats();}}
+
+/* weekly */
+function loadWeekly(){
+  const wk=$('wDate').value?mondayOf($('wDate').value):mondayOf(todayISO());
+  $('wDate').value=wk;
+  const w=S.weekly[wk]||{goals:[{text:'',done:false},{text:'',done:false},{text:'',done:false}],reflect:'',next:''};
+  while(w.goals.length<3)w.goals.push({text:'',done:false});
+  $('wGoals').innerHTML=w.goals.map((g,i)=>`<div class="goalrow"><input type="checkbox" id="wc${i}" ${g.done?'checked':''} onchange="weekCheck(${i})"><input class="txt" id="wg${i}" value="${esc(g.text)}" placeholder="Goal ${i+1}${i===0?' (example: Learn the overhand serve)':' (optional)'}"></div>`).join('');
+  $('wReflect').value=w.reflect||'';$('wNext').value=w.next||'';
+  renderPastWeeks();
+}
+$('wDate').onchange=()=>loadWeekly();
+function weekCheck(i){if($('wc'+i).checked&&$('wg'+i).value.trim()){confetti();toast('Goal crushed! 🎉');}saveWeekly(true);}
+function saveWeekly(quiet){
+  const wk=mondayOf($('wDate').value||todayISO());
+  S.weekly[wk]={goals:[0,1,2].map(i=>({text:$('wg'+i).value.trim(),done:$('wc'+i).checked})),reflect:$('wReflect').value.trim(),next:$('wNext').value.trim()};
+  save();renderStats();renderPastWeeks();if(!quiet)toast('Week saved ✅');
+}
+function renderPastWeeks(){
+  const cur=mondayOf($('wDate').value||todayISO());
+  const keys=Object.keys(S.weekly).filter(k=>k!==cur).sort().reverse();
+  $('pastWeeks').innerHTML='<h3>📚 Past weeks</h3>'+(keys.length?keys.map(k=>{const w=S.weekly[k];return `<div class="entry"><div class="date">Week of ${prettyDate(k)}</div>
+    ${w.goals.filter(g=>g.text).map(g=>`<div>${g.done?'✅':'⬜'} ${esc(g.text)}</div>`).join('')}
+    ${w.reflect?`<p class="small" style="margin:6px 0"><b>How it went:</b> ${esc(w.reflect)}</p>`:''}
+    <button class="btn ghost small" onclick="$('wDate').value='${k}';loadWeekly();window.scrollTo({top:0,behavior:'smooth'})">Open</button></div>`;}).join(''):'<p class="muted small">Past weeks will show up here.</p>');
+}
+
+/* goal ideas */
+function showIdeas(target){
+  const box=$('ideaBox-'+target);
+  if(box.innerHTML){box.innerHTML='';return;}
+  const pick=(target==='dGoal'&&dSkillSel.length)?dSkillSel:Object.keys(IDEAS);
+  box.innerHTML='<p class="small muted" style="margin:8px 0 2px">Tap one to use it:</p>'+pick.map(s=>`<div class="small" style="font-weight:800;margin-top:8px">${s}</div>`+IDEAS[s].map(t=>`<button class="idea" onclick="useIdea('${target}',this)">${esc(t)}</button>`).join('')).join('');
+}
+function useIdea(target,btn){
+  const text=btn.textContent;
+  if(target==='dGoal'){const g=$('dGoal');g.value=g.value?g.value+'\n'+text:text;}
+  else{for(let i=0;i<3;i++){if(!$('wg'+i).value.trim()){$('wg'+i).value=text;break;}}}
+  $('ideaBox-'+target).innerHTML='';toast('Added! ✏️');
+}
+
+/* today summary on start page */
+function renderToday(){
+  const e=S.daily[todayISO()];const w=S.weekly[mondayOf(todayISO())];
+  let h='';
+  if(e&&e.goal)h+=`<p style="margin:4px 0;color:var(--ink)"><b>🎯 Today:</b> ${esc(e.goal)}</p>`;
+  else h+='<p style="margin:4px 0">No goal for today yet. Set one before practice!</p>';
+  const goals=(w&&w.goals||[]).filter(g=>g.text);
+  if(goals.length)h+='<p style="margin:8px 0 2px;color:var(--ink)"><b>📅 This week:</b></p>'+goals.map(g=>`<div style="color:var(--ink)">${g.done?'✅':'⬜'} ${esc(g.text)}</div>`).join('');
+  else h+='<p style="margin:4px 0">No weekly goals yet.</p>';
+  $('todaySummary').innerHTML=h;
+}
+
+/* ================= RULES & WORDS ================= */
+$('calls').innerHTML=CALLS.map(([c,d])=>`<div class="entry" style="margin:0"><b style="color:var(--purple)">"${c}"</b><div class="small">${d}</div></div>`).join('');
+function renderGloss(){
+  const q=$('gSearch').value.toLowerCase().trim();
+  const list=GLOSS.slice().sort((a,b)=>a[0].localeCompare(b[0])).filter(([t,d])=>!q||t.toLowerCase().includes(q)||d.toLowerCase().includes(q));
+  $('glossary').innerHTML=list.length?list.map(([t,d])=>`<div class="term"><b>${t}</b><br><span class="small">${d}</span></div>`).join(''):'<p class="muted">No match. Ask your coach!</p>';
+}
+$('gSearch').oninput=renderGloss;renderGloss();
+
+/* ================= QUIZ ================= */
+let qz=null;
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function quizStart(){
+  qz={qs:shuffle(QUIZ).slice(0,10).map(q=>{const opts=shuffle(q.a.map((t,i)=>({t,ok:i===q.c})));return{q:q.q,opts};}),i:0,score:0,answered:false};
+  quizRender();
+}
+function quizHome(){
+  $('quizBox').innerHTML=`<h2>❓ Volleyball Quiz</h2><p>10 random questions about positions, rotations and rules. How many can you get?</p>
+  <p class="small muted">Best score: <b>${S.quizBest||0}/10</b></p><button class="btn gold" onclick="quizStart()">Start the quiz</button>`;
+}
+function quizRender(){
+  const q=qz.qs[qz.i];
+  $('quizBox').innerHTML=`<div class="progress"><i style="width:${qz.i*10}%"></i></div>
+   <p class="small muted" style="margin:8px 0">Question ${qz.i+1} of 10 · Score ${qz.score}</p>
+   <h3>${q.q}</h3>${q.opts.map((o,i)=>`<button class="qopt" id="qo${i}" onclick="quizAns(${i})">${o.t}</button>`).join('')}<div id="qNext"></div>`;
+  qz.answered=false;
+}
+function quizAns(i){
+  if(qz.answered)return;qz.answered=true;
+  const q=qz.qs[qz.i];
+  q.opts.forEach((o,j)=>{if(o.ok)$('qo'+j).classList.add('right');});
+  if(q.opts[i].ok){qz.score++;}else $('qo'+i).classList.add('wrong');
+  $('qNext').innerHTML=`<p style="font-weight:800">${q.opts[i].ok?'✅ Yes!':'❌ Not quite. The green one is right.'}</p><button class="btn" onclick="quizNext()">${qz.i<9?'Next →':'See my score'}</button>`;
+}
+function quizNext(){
+  qz.i++;
+  if(qz.i<10)return quizRender();
+  const s=qz.score;const best=s>(S.quizBest||0);if(best){S.quizBest=s;save();}
+  if(s>=8)confetti();
+  $('quizBox').innerHTML=`<div class="progress"><i style="width:100%"></i></div><h2 style="text-align:center;margin-top:16px">${s}/10</h2>
+   <p style="text-align:center;font-size:18px">${s===10?'PERFECT! You know your stuff! 🏆':s>=8?'Awesome job! 🌟':s>=5?'Good start! Keep learning 💪':'Check out Positions and Rules, then try again!'}</p>
+   ${best?'<p style="text-align:center" class="pill gold">New best score!</p>':''}
+   <div class="row" style="justify-content:center;margin-top:10px"><button class="btn gold" onclick="quizStart()">Play again</button><button class="btn ghost" onclick="go('positions')">Study positions</button></div>`;
+}
+quizHome();
+
+/* ================= LEVEL UP ================= */
+function renderChecklist(){
+  $('checklist').innerHTML=CHECKLIST.map((c,i)=>`<label class="chk"><input type="checkbox" ${S.checklist[i]?'checked':''} onchange="clToggle(${i},this.checked)"><span>${c}</span></label>`).join('');
+  const n=CHECKLIST.filter((_,i)=>S.checklist[i]).length;
+  $('clBar').style.width=(n/CHECKLIST.length*100)+'%';
+  $('clText').textContent=`${n} of ${CHECKLIST.length} done`+(n===CHECKLIST.length?' — you\'re playing like a varsity player! 🥇':'');
+}
+function clToggle(i,v){S.checklist[i]=v;save();if(v)toast('Nice! ⭐');renderChecklist();if(CHECKLIST.every((_,j)=>S.checklist[j]))confetti();}
+renderChecklist();
+
+/* ================= INIT ================= */
+loadDaily(todayISO());
+$('wDate').value=mondayOf(todayISO());
+renderStats();renderToday();
+</script>
+</body>
+</html>

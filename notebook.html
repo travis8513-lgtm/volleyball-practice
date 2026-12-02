@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Volleyball Goals Notebook</title>
+<style>
+  @page{size:letter;margin:0.5in}
+  *{box-sizing:border-box}
+  body{font-family:"Segoe UI",Arial,sans-serif;color:#1e1838;margin:0}
+  .sheet{page-break-after:always;break-after:page;height:10in;position:relative}
+  .sheet:last-child{page-break-after:auto;break-after:auto}
+  h1{font-size:40px;margin:0;color:#3b1f8a}
+  h2{font-size:24px;margin:0 0 6px;color:#3b1f8a}
+  h3{font-size:15px;margin:14px 0 4px;color:#3b1f8a;text-transform:uppercase;letter-spacing:.5px}
+  .band{background:#3b1f8a;color:#fff;border-radius:12px;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .band h2{color:#fff;margin:0}
+  .band .d{font-size:14px}
+  .line{border-bottom:1.5px solid #b9b0d6;height:30px}
+  .box{border:2px solid #b9b0d6;border-radius:10px;padding:8px 12px;margin-top:6px}
+  .row{display:flex;gap:14px}
+  .row>div{flex:1}
+  .skills{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin-top:4px}
+  .skills span::before{content:"☐ ";font-size:16px}
+  .stars{font-size:26px;letter-spacing:6px;color:#c9bfe8}
+  .small{font-size:12px;color:#6b6487}
+  .cover{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:.1in}
+  .cover .ball{font-size:80px;line-height:1}
+  .cover .namebox{margin-top:18px;font-size:22px;width:80%;border-bottom:2px solid #3b1f8a;padding-bottom:4px;text-align:left}
+  table{border-collapse:collapse;width:100%;font-size:13px}
+  td,th{border:1px solid #cfc7ea;padding:5px 7px;text-align:left;vertical-align:top}
+  th{background:#efe9ff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .court{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;width:3.2in;height:2.2in;border:3px solid #3b1f8a;position:relative;margin:26px auto 4px;background:#fde7cf;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .court div{border:1px dashed #d49a5c;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex-direction:column}
+  .court div b{font-size:22px;color:#3b1f8a}
+  .court::before{content:"NET";position:absolute;top:-22px;left:0;right:0;text-align:center;font-weight:800;font-size:12px;border-bottom:4px double #222;padding-bottom:1px}
+  .half{height:4.85in;border-bottom:2px dashed #cfc7ea;padding-bottom:10px;margin-bottom:12px}
+  .half:last-child{border-bottom:none}
+  .goalnum{display:flex;align-items:flex-end;gap:8px;margin-top:6px}
+  .goalnum .cb{width:22px;height:22px;border:2px solid #3b1f8a;border-radius:4px;flex:0 0 auto;margin-bottom:4px}
+  .goalnum .line{flex:1}
+  .footer{position:absolute;bottom:0;left:0;right:0;text-align:center;font-size:11px;color:#9a93b8}
+</style>
+</head>
+<body>
+
+<!-- ============ COVER + CHEAT SHEET ============ -->
+<div class="sheet">
+  <div class="cover">
+    <div class="ball">🏐</div>
+    <h1>My Volleyball<br>Goals Notebook</h1>
+    <div class="namebox">Name: <b>Johnuh</b></div>
+    <div class="namebox">Team: ____________________ &nbsp; Jersey #: ______</div>
+    <div class="namebox">Position(s): __________________________</div>
+  </div>
+
+  <div class="court">
+    <div><b>4</b>Left Front</div><div><b>3</b>Middle Front</div><div><b>2</b>Right Front</div>
+    <div><b>5</b>Left Back</div><div><b>6</b>Middle Back</div><div><b>1</b>Right Back<br>(SERVER)</div>
+  </div>
+  <p class="small" style="text-align:center;margin:0">My side of the court. Rotate <b>clockwise</b> when we win the serve back: 2→1→6→5→4→3→2</p>
+
+  <h3>The positions</h3>
+  <table>
+    <tr><th>Position</th><th>Main job</th></tr>
+    <tr><td><b>Setter (S)</b></td><td>Takes the 2nd touch and sets the ball up for hitters. The "quarterback."</td></tr>
+    <tr><td><b>Outside Hitter (OH)</b></td><td>Hits from the left side, passes serves. Main attacker.</td></tr>
+    <tr><td><b>Middle Blocker (MB)</b></td><td>Blocks at the middle of the net, hits quick sets.</td></tr>
+    <tr><td><b>Opposite / Right Side</b></td><td>Hits from the right side, blocks the other team's outside hitter.</td></tr>
+    <tr><td><b>Libero (L)</b></td><td>Back-row defense only. Different-color jersey. Best passer.</td></tr>
+    <tr><td><b>Defensive Specialist (DS)</b></td><td>Back-row sub who passes, digs, and serves.</td></tr>
+  </table>
+  <p class="small" style="margin-top:8px"><b>Remember:</b> 3 touches (Pass → Set → Hit) · no hitting it twice in a row · line is IN · call "MINE!" every time</p>
+  <div class="footer">Volleyball Buddy · Goals Notebook</div>
+</div>
+
+<!-- ============ WEEKLY ============ -->
+<div class="sheet">
+  <div class="band"><h2>📅 My Weekly Goals</h2><span class="d">Week of: ________________</span></div>
+
+  <h3>My big goals this week (1 to 3)</h3>
+  <div class="goalnum"><div class="cb"></div><b>1.</b><div class="line"></div></div>
+  <div class="line" style="margin-left:52px"></div>
+  <div class="goalnum"><div class="cb"></div><b>2.</b><div class="line"></div></div>
+  <div class="line" style="margin-left:52px"></div>
+  <div class="goalnum"><div class="cb"></div><b>3.</b><div class="line"></div></div>
+  <div class="line" style="margin-left:52px"></div>
+  <p class="small">Check the box when you reach the goal!</p>
+
+  <h3>Why these goals? What will help me get there?</h3>
+  <div class="line"></div><div class="line"></div><div class="line"></div>
+
+  <h3>My week at a glance</h3>
+  <table>
+    <tr><th style="width:16%">Day</th><th style="width:16%">Practice / Game?</th><th>Today's goal</th><th style="width:16%">How I did ★1-5</th></tr>
+    <tr><td>Mon</td><td></td><td></td><td></td></tr>
+    <tr><td>Tue</td><td></td><td></td><td></td></tr>
+    <tr><td>Wed</td><td></td><td></td><td></td></tr>
+    <tr><td>Thu</td><td></td><td></td><td></td></tr>
+    <tr><td>Fri</td><td></td><td></td><td></td></tr>
+    <tr><td>Sat/Sun</td><td></td><td></td><td></td></tr>
+  </table>
+
+  <h3>End of the week: how did it go?</h3>
+  <div class="line"></div><div class="line"></div><div class="line"></div>
+  <h3>Next week I want to work on…</h3>
+  <div class="line"></div><div class="line"></div>
+  <div class="footer">Volleyball Buddy · Goals Notebook</div>
+</div>
+
+<!-- ============ DAILY x2 per page (3 pages) ============ -->
+<!--DAILY-->
+
+</body>
+<script>
+  const daily = `
+  <div class="half">
+    <div class="band"><h2>☀️ Today's Practice</h2><span class="d">Date: ______________</span></div>
+    <h3>Skill I'm working on (circle or check)</h3>
+    <div class="skills"><span>Serving</span><span>Passing</span><span>Setting</span><span>Hitting</span><span>Blocking</span><span>Digging</span><span>Footwork</span><span>Talking</span><span>Rotations</span></div>
+    <h3>🎯 My goal today</h3>
+    <div class="line"></div><div class="line"></div>
+    <div class="row">
+      <div><h3>👍 Something I did well</h3><div class="line"></div><div class="line"></div></div>
+      <div><h3>📈 Get better at</h3><div class="line"></div><div class="line"></div></div>
+    </div>
+    <h3>🗣️ What coach told me</h3>
+    <div class="line"></div>
+    <div class="row" style="align-items:flex-end;margin-top:6px">
+      <div><h3>How I did on my goal</h3><div class="stars">★★★★★</div></div>
+      <div class="small" style="text-align:right">Did I hit my goal? &nbsp; ☐ Yes &nbsp; ☐ Almost &nbsp; ☐ Not yet</div>
+    </div>
+  </div>`;
+  let h='';
+  for(let p=0;p<3;p++) h+=`<div class="sheet">${daily}${daily}<div class="footer">Volleyball Buddy · Goals Notebook</div></div>`;
+  document.body.insertAdjacentHTML('beforeend', h);
+</script>
+</html>
