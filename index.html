@@ -162,6 +162,7 @@
   <button data-page="positions">📍 Positions</button>
   <button data-page="rotate">🔄 Rotations</button>
   <button data-page="notebook">📓 Goals</button>
+  <button data-page="team">👭 My Team</button>
   <button data-page="rules">📖 Rules &amp; Words</button>
   <button data-page="quiz">❓ Quiz</button>
   <button data-page="levelup">⭐ JV / Varsity</button>
@@ -287,6 +288,23 @@
       <li>After 6 rotations you're right back where you started.</li>
     </ul>
     <div class="tip small"><b>The overlap rule:</b> When the ball is served, you have to be in the right order compared to the players next to you and in front/behind you. Once the server hits the ball, everyone can move to their real spot (like the setter running to the net). If players are out of order at the serve, the other team gets a point. That's why coaches yell "check your rotation!"</div>
+  </div>
+</section>
+
+<!-- ================= TEAM ================= -->
+<section class="page" id="page-team">
+  <div class="card">
+    <h2>👭 My Team: Patriots</h2>
+    <p class="muted small">23 girls made the team! Learn everyone's name. Tap a teammate to add her <b>jersey number</b> and <b>position</b> when you find out. (Saved on this phone.)</p>
+    <div class="row small" style="gap:6px">
+      <span class="pill">Practice: Mon–Thu, 3:15–4:15</span><span class="pill red">Games: Tue &amp; Thu in Feb</span>
+    </div>
+    <label class="lbl">Coach</label>
+    <input class="txt" id="coachName" placeholder="Type your coach's name">
+    <label class="lbl">Find a teammate</label>
+    <input class="search" id="tmSearch" placeholder="Search a name…">
+    <div id="tmCount" class="small muted" style="margin-top:8px"></div>
+    <div id="teamList"></div>
   </div>
 </section>
 
@@ -869,6 +887,46 @@ function renderChecklist(){
 }
 function clToggle(i,v){S.checklist[i]=v;save();if(v)toast('Nice! ⭐');renderChecklist();if(CHECKLIST.every((_,j)=>S.checklist[j]))confetti();}
 renderChecklist();
+
+/* ================= TEAM ================= */
+const ROSTER=["Madelyn Adamson","Madi Almand","Penelope Sanabria","Josie Cambridge","Maebry Crossum","Lily Cuthberson","Madison Duncan","Shiloh Fulton","Aleeah Glatt","Everly Haepp","Emerson Huckaba","Paisley Johnson","Sadie Loveall","Jozie Martin","Burkleigh McBride","Sophia Medina","Scarlett Peterson","Stella Policastro","Johnuh Rainey","Scarlett Roberts","Annabelle Foust","Presley Forrester","Paisley Young"];
+const POS_OPTS=['','Setter','Outside Hitter','Middle Blocker','Opposite / Right Side','Libero','Defensive Specialist','Still learning'];
+let tmOpen=null;
+function isMe(n){return n==='Johnuh Rainey';}
+function renderTeam(){
+  S.team=S.team||{};
+  const q=($('tmSearch').value||'').toLowerCase().trim();
+  const list=ROSTER.slice().sort((a,b)=>isMe(b)-isMe(a)||a.split(' ').pop().localeCompare(b.split(' ').pop())).filter(n=>!q||n.toLowerCase().includes(q));
+  const known=ROSTER.filter(n=>S.team[n]&&(S.team[n].num||S.team[n].pos)).length;
+  $('tmCount').textContent=`${known} of ${ROSTER.length} teammates have a jersey # or position filled in`;
+  $('teamList').innerHTML=list.map(n=>{
+    const t=S.team[n]||{};const i=ROSTER.indexOf(n);const open=tmOpen===n;
+    const first=n.split(' ')[0], init=n.split(' ').map(w=>w[0]).join('');
+    return `<div class="entry" style="${isMe(n)?'border-color:#c8102e;background:#fff5f6':''}">
+      <div class="hd" style="cursor:pointer" onclick="tmToggle(${i})">
+        <div class="row" style="gap:10px;flex-wrap:nowrap">
+          <span class="abbr" style="display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:${isMe(n)?'#c8102e':'var(--purple)'};color:#fff;font-weight:900;flex:0 0 auto">${t.num?esc(t.num):init}</span>
+          <div><b>${esc(n)}</b>${isMe(n)?' <span class="pill red">ME ⭐</span>':''}<div class="small muted">${t.pos?esc(t.pos):(t.num?'':'Tap to add jersey # / position')}${t.num?(t.pos?' · ':'')+'#'+esc(t.num):''}</div></div>
+        </div>
+        <span class="muted">${open?'▲':'▼'}</span>
+      </div>
+      ${open?`<div class="grid2" style="margin-top:10px">
+        <div><label class="lbl" style="margin-top:0">Jersey #</label><input class="txt" inputmode="numeric" maxlength="3" value="${esc(t.num||'')}" oninput="tmSet(${i},'num',this.value)"></div>
+        <div><label class="lbl" style="margin-top:0">Position</label><select onchange="tmSet(${i},'pos',this.value)">${POS_OPTS.map(o=>`<option ${o===(t.pos||'')?'selected':''} value="${o}">${o||'— pick —'}</option>`).join('')}</select></div>
+      </div>
+      <label class="lbl">Notes about ${esc(first)}</label>
+      <input class="txt" value="${esc(t.note||'')}" placeholder="Example: great server, lefty, rides my bus" oninput="tmSet(${i},'note',this.value)">
+      <button class="btn small" style="margin-top:10px" onclick="tmToggle(${i})">Done ✓</button>`:(t.note?`<div class="small" style="margin-top:6px">📝 ${esc(t.note)}</div>`:'')}
+    </div>`;}).join('')||'<p class="muted">No one by that name.</p>';
+}
+function tmToggle(i){const n=ROSTER[i];tmOpen=tmOpen===n?null:n;renderTeam();}
+function tmSet(i,k,v){const n=ROSTER[i];S.team=S.team||{};S.team[n]=S.team[n]||{};S.team[n][k]=v.trim();save();
+  // update count/header without re-rendering open inputs
+  const known=ROSTER.filter(x=>S.team[x]&&(S.team[x].num||S.team[x].pos)).length;$('tmCount').textContent=`${known} of ${ROSTER.length} teammates have a jersey # or position filled in`;}
+$('tmSearch').oninput=renderTeam;
+$('coachName').value=S.coach||'';
+$('coachName').oninput=e=>{S.coach=e.target.value;save();};
+renderTeam();
 
 /* ================= SCHEDULE ================= */
 const FIRST_PRACTICE='2027-01-04';           // Monday of the first week of January
